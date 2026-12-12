@@ -1,0 +1,21 @@
+# Builds the library and runs its tests (offline renders through
+# AUSpatialMixer, the head's pose maths) on Apple silicon.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          cmake -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+      - name: Benchmark
+        run: build/ss-render --bench --seconds 10
